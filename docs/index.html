@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ONA — 組織ネットワーク分析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    :root {
+      --text-bright: #ffffff;
+      --text-mid: #e0e0e0;
+      --text-sub: #c0c0c0;
+      --text-dim: #a0a0a0;
+      --accent-gold: #e8c840;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #050510;
+      color: var(--text-mid);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    #stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+    }
+
+    #header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 16px 24px;
+      background: linear-gradient(to bottom, rgba(5,5,16,0.95), rgba(5,5,16,0));
+      pointer-events: none;
+    }
+
+    #header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    #header p {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-sub);
+      letter-spacing: 0.5px;
+    }
+
+    /* トグルボタン */
+    #view-toggle {
+      position: fixed;
+      top: 16px;
+      right: 24px;
+      z-index: 15;
+      display: flex;
+      gap: 4px;
+      background: rgba(15,15,40,0.85);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 5px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .view-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    .view-btn:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .view-btn.active {
+      color: #fff;
+      background: rgba(80,130,255,0.3);
+      border-color: rgba(80,130,255,0.4);
+    }
+
+    /* ビュー説明パネル */
+    #view-description {
+      position: fixed;
+      top: 68px;
+      right: 24px;
+      max-width: 520px;
+      z-index: 15;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--text-mid);
+      text-align: left;
+      line-height: 1.6;
+      padding: 10px 16px;
+      background: rgba(15,15,40,0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      backdrop-filter: blur(12px);
+      transition: opacity 0.3s;
+    }
+
+    #view-description:empty {
+      display: none;
+    }
+
+    #view-description .highlight {
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    /* Office Scheduleパネル */
+    #schedule-panel {
+      position: fixed;
+      bottom: 60px;
+      right: 24px;
+      z-index: 15;
+      background: rgba(10,10,30,0.85);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 18px 22px;
+      backdrop-filter: blur(12px);
+      font-family: 'Inter', sans-serif;
+      display: none;
+      min-width: 260px;
+    }
+
+    #schedule-panel h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+
+    .schedule-team {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-sub);
+    }
+
+    .schedule-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .schedule-days {
+      color: var(--text-mid);
+      font-weight: 500;
+    }
+
+    .schedule-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .schedule-stat {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    svg#graph {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    #legend {
+      position: fixed;
+      bottom: 20px;
+      left: 24px;
+      z-index: 10;
+      display: flex;
+      gap: 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    #tooltip {
+      position: fixed;
+      z-index: 20;
+      background: rgba(10, 10, 30, 0.92);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      pointer-events: none;
+      display: none;
+      backdrop-filter: blur(12px);
+      min-width: 240px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    #tooltip .name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-bright);
+    }
+
+    #tooltip .stat {
+      display: flex;
+      justify-content: space-between;
+      margin: 3px 0;
+      color: var(--text-sub);
+    }
+
+    #tooltip .stat .value {
+      color: var(--text-bright);
+      font-weight: 500;
+    }
+
+    /* Marching ants animation for Future State */
+    @keyframes marchingAnts {
+      to { stroke-dashoffset: -10; }
+    }
+
+    .marching-ants {
+      animation: marchingAnts 0.6s linear infinite;
+    }
+
+    /* 統計パネル */
+    #stats-panel {
+      position: fixed;
+      bottom: 56px;
+      left: 24px;
+      z-index: 10;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      gap: 16px;
+    }
+
+    #stats-panel .stat-item {
+      display: flex;
+      gap: 5px;
+    }
+
+    #stats-panel .stat-value {
+      color: var(--text-mid);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <div id="header">
+    <h1>ONA — 組織ネットワーク分析</h1>
+    <p>ノードの大きさ = 橋渡しスコア（Betweenness Centrality）　線の太さ = やり取り量</p>
+    <p style="margin-top: 8px; font-size: 11px; color: var(--text-dim);">カーソルを合わせて詳細 / クリックで固定 / ドラッグで移動 / スクロールでズーム　―　Powered by NetworkX + D3.js</p>
+  </div>
+
+  <div id="view-toggle">
+    <button class="view-btn active" data-view="network">ネットワーク</button>
+    <button class="view-btn" data-view="three-percent">3%ルール</button>
+    <button class="view-btn" data-view="future-state">理想の接続</button>
+    <button class="view-btn" data-view="office-schedule">出社スケジュール</button>
+  </div>
+
+  <div id="view-description"></div>
+
+  <div id="schedule-panel">
+    <h3>チーム別 出社スケジュール</h3>
+    <div class="schedule-row">
+      <span class="schedule-team"><span class="schedule-dot" style="background:#ff4757"></span>Product</span>
+      <span class="schedule-days">月 / 火</span>
+    </div>
+    <div class="schedule-row">
+      <span class="schedule-team"><span class="schedule-dot" style="background:#f5c542"></span>Design</span>
+      <span class="schedule-days">月 / 火</span>
+    </div>
+    <div class="schedule-row">
+      <span class="schedule-team"><span class="schedule-dot" style="background:#3a8ff7"></span>Engineering</span>
+      <span class="schedule-days">木 / 金</span>
+    </div>
+    <div class="schedule-row">
+      <span class="schedule-team"><span class="schedule-dot" style="background:#2ed8a3"></span>Sales</span>
+      <span class="schedule-days">木 / 金</span>
+    </div>
+    <div class="schedule-note">水曜 = 全員フレックス</div>
+    <div class="schedule-stat">対面コラボの77%をカバー</div>
+    <div class="schedule-note">出典: MIT Sloan Review</div>
+  </div>
+
+  <svg id="graph"></svg>
+
+  <div id="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="color: #3a8ff7; background: #3a8ff7;"></div>
+      <span>Engineering</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="color: #ff4757; background: #ff4757;"></div>
+      <span>Product</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="color: #2ed8a3; background: #2ed8a3;"></div>
+      <span>Sales</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="color: #f5c542; background: #f5c542;"></div>
+      <span>Design</span>
+    </div>
+  </div>
+
+  <div id="tooltip">
+    <div class="name"></div>
+    <div class="stat"><span>チーム</span><span class="value" id="tt-team"></span></div>
+    <div class="stat"><span>やり取り相手の数（Degree）</span><span class="value" id="tt-degree"></span></div>
+    <div class="stat"><span>橋渡しスコア（Betweenness）</span><span class="value" id="tt-betweenness"></span></div>
+  </div>
+
+  <div id="stats-panel"></div>
+
+
+  <script>
+    // === 星空背景 ===
+    const canvas = document.getElementById('stars')
+    const ctx = canvas.getContext('2d')
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+
+    const stars = []
+    for (let i = 0; i < 300; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        alpha: Math.random() * 0.6 + 0.1,
+        twinkleSpeed: Math.random() * 0.02 + 0.005,
+        phase: Math.random() * Math.PI * 2
+      })
+    }
+
+    function drawStars(time) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      stars.forEach(s => {
+        const flicker = Math.sin(time * s.twinkleSpeed + s.phase) * 0.3 + 0.7
+        ctx.beginPath()
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(200, 220, 255, ${s.alpha * flicker})`
+        ctx.fill()
+      })
+      requestAnimationFrame(drawStars)
+    }
+    requestAnimationFrame(drawStars)
+
+    // === グラフ ===
+    const communityColors = { 0: '#3a8ff7', 1: '#ff4757', 2: '#2ed8a3', 3: '#f5c542' }
+    const tooltip = document.getElementById('tooltip')
+    const width = window.innerWidth
+    const height = window.innerHeight
+
+    const svg = d3.select('#graph')
+      .attr('viewBox', [0, 0, width, height])
+
+    const g = svg.append('g')
+
+    const zoom = d3.zoom()
+      .scaleExtent([0.3, 5])
+      .wheelDelta((e) => -e.deltaY * 0.002)
+      .on('zoom', (e) => g.attr('transform', e.transform))
+    svg.call(zoom)
+
+    // SVGフィルター定義
+    const defs = svg.append('defs')
+
+    const glowFilter = defs.append('filter').attr('id', 'glow')
+    glowFilter.append('feGaussianBlur').attr('stdDeviation', 1.5).attr('result', 'blur')
+    glowFilter.append('feMerge').selectAll('feMergeNode')
+      .data(['blur', 'SourceGraphic'])
+      .join('feMergeNode').attr('in', d => d)
+
+    const edgeGlow = defs.append('filter').attr('id', 'edgeGlow')
+    edgeGlow.append('feGaussianBlur').attr('stdDeviation', 1).attr('result', 'blur')
+    edgeGlow.append('feMerge').selectAll('feMergeNode')
+      .data(['blur', 'SourceGraphic'])
+      .join('feMergeNode').attr('in', d => d)
+
+    // ゴールドグロー（3% Rule用）
+    const goldGlow = defs.append('filter').attr('id', 'goldGlow')
+    goldGlow.append('feGaussianBlur').attr('stdDeviation', 3).attr('result', 'blur')
+    goldGlow.append('feMerge').selectAll('feMergeNode')
+      .data(['blur', 'SourceGraphic'])
+      .join('feMergeNode').attr('in', d => d)
+
+    // === ビュー管理 ===
+    let currentView = 'network'
+    let lockedNode = null // クリックで固定されたノード
+    let futureLinks = null // Future State用の点線
+    let cachedTopNode = null // 3%ルール用トップノードキャッシュ
+
+    const viewDescriptions = {
+      'network': '',
+      'three-percent': '<span class="highlight">Innovisor 3%ルール</span> — 組織の3%のインフルエンサーを特定すれば、85%の社員にリーチできる',
+      'future-state': '<span class="highlight">Rob Cross 現状→理想モデル</span> — 今のネットワークに足りない接続を点線で表示。これがあればチーム間の情報が直接流れる',
+      'office-schedule': '<span class="highlight">MIT Sloan式</span> — やり取りが多いチーム同士を同じ出社日にまとめて、対面コラボの77%をカバー'
+    }
+
+    // Future Stateで追加すべき「あるべき接続」
+    const futureEdges = [
+      { source: '吉田', target: '中村', label: 'Sales↔Design' },
+      { source: '藤井', target: '渡辺', label: 'Design↔Engineering' },
+      { source: '森', target: '松本', label: 'Sales↔Design' },
+    ]
+
+    // Office Scheduleのクラスター（出社日が同じグループ）
+    const scheduleGroups = {
+      'mon-tue': [1, 3],  // Product + Design
+      'thu-fri': [0, 2],  // Engineering + Sales
+    }
+
+    d3.json('./graph.json').then(({ nodes, links }) => {
+      // ノードIDからノードへのマップ（tick内で毎回作らない）
+      const nodeMap = {}
+      nodes.forEach(d => { nodeMap[d.id] = d })
+      const sizeScale = d3.scaleSqrt()
+        .domain([0, d3.max(nodes, d => d.betweenness)])
+        .range([5, 34])
+
+      const widthScale = d3.scaleLinear()
+        .domain([0, d3.max(links, d => d.weight)])
+        .range([0.3, 3.5])
+
+      const simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(links).id(d => d.id).distance(160).strength(0.25))
+        .force('charge', d3.forceManyBody().strength(-800))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collision', d3.forceCollide().radius(d => sizeScale(d.betweenness) + 12))
+      window._simulation = simulation
+
+      // エッジ
+      const link = g.append('g')
+        .selectAll('line')
+        .data(links)
+        .join('line')
+        .attr('stroke', 'rgba(150,180,220,0.18)')
+        .attr('stroke-width', d => widthScale(d.weight))
+        .style('filter', 'url(#edgeGlow)')
+
+      // Future State用の点線エッジ
+      const futureLinksGroup = g.append('g').attr('class', 'future-links')
+      futureLinks = futureLinksGroup.selectAll('line')
+        .data(futureEdges)
+        .join('line')
+        .attr('stroke', 'rgba(255,200,60,0.5)')
+        .attr('stroke-width', 2)
+        .attr('stroke-dasharray', '6,4')
+        .attr('opacity', 0)
+
+      // ノード（外側のグロー円）
+      const nodeGlow = g.append('g')
+        .selectAll('circle')
+        .data(nodes)
+        .join('circle')
+        .attr('r', d => sizeScale(d.betweenness) + 2)
+        .attr('fill', d => communityColors[d.community])
+        .attr('opacity', 0.1)
+        .style('filter', 'url(#glow)')
+
+      // 3% Rule用のゴールドリング
+      const goldRing = g.append('g')
+        .selectAll('circle')
+        .data(nodes)
+        .join('circle')
+        .attr('r', d => sizeScale(d.betweenness) + 6)
+        .attr('fill', 'none')
+        .attr('stroke', 'rgba(255,200,60,0.8)')
+        .attr('stroke-width', 2.5)
+        .attr('opacity', 0)
+        .style('filter', 'url(#goldGlow)')
+
+      // ノード本体
+      const node = g.append('g')
+        .selectAll('circle')
+        .data(nodes)
+        .join('circle')
+        .attr('r', d => sizeScale(d.betweenness))
+        .attr('fill', d => communityColors[d.community])
+        .attr('stroke', d => d3.color(communityColors[d.community]).brighter(1))
+        .attr('stroke-width', 1)
+        .attr('stroke-opacity', 0.4)
+        .attr('opacity', 0.9)
+        .style('cursor', 'pointer')
+        .call(drag(simulation))
+
+      // ハイライト適用（ホバー・クリック共通）
+      function highlightNode(d, event) {
+        node.each(function(n) {
+          if (n.id === d.id) {
+            d3.select(this)
+              .transition().duration(200)
+              .attr('r', sizeScale(n.betweenness) * 1.3)
+              .attr('opacity', 1)
+              .attr('stroke-opacity', 0.8)
+          }
+        })
+
+        const connected = new Set()
+        connected.add(d.id)
+        links.forEach(l => {
+          if (l.source.id === d.id) connected.add(l.target.id)
+          if (l.target.id === d.id) connected.add(l.source.id)
+        })
+
+        node.transition().duration(200)
+          .attr('opacity', n => connected.has(n.id) ? 1 : 0.08)
+        nodeGlow.transition().duration(200)
+          .attr('opacity', n => connected.has(n.id) ? 0.25 : 0.02)
+        link.transition().duration(200)
+          .attr('stroke', l =>
+            (l.source.id === d.id || l.target.id === d.id)
+              ? `rgba(200,220,255,0.5)` : 'rgba(150,180,220,0.05)'
+          )
+          .attr('stroke-width', l =>
+            (l.source.id === d.id || l.target.id === d.id)
+              ? widthScale(l.weight) * 1.5 : widthScale(l.weight)
+          )
+        label.transition().duration(200)
+          .attr('opacity', n => connected.has(n.id) ? 1 : 0.03)
+
+        tooltip.querySelector('.name').textContent = d.id
+        document.getElementById('tt-team').textContent = d.team
+        document.getElementById('tt-degree').textContent = d.degree.toFixed(3)
+        document.getElementById('tt-betweenness').textContent = d.betweenness.toFixed(3)
+        tooltip.style.display = 'block'
+        if (event) {
+          tooltip.style.left = (event.pageX + 16) + 'px'
+          tooltip.style.top = (event.pageY - 16) + 'px'
+        }
+      }
+
+      function clearHighlight() {
+        node.transition().duration(400)
+          .attr('r', d => sizeScale(d.betweenness))
+          .attr('opacity', 0.9)
+          .attr('stroke-opacity', 0.4)
+        nodeGlow.transition().duration(400).attr('opacity', 0.1)
+        link.transition().duration(400)
+          .attr('stroke', 'rgba(150,180,220,0.18)')
+          .attr('stroke-width', d => widthScale(d.weight))
+        label.transition().duration(400).attr('opacity', 0.9)
+        tooltip.style.display = 'none'
+      }
+
+      // ホバー
+      node.on('mouseover', function (event, d) {
+        if (currentView !== 'network' || lockedNode) return
+        highlightNode(d, event)
+      })
+
+      node.on('mousemove', (event) => {
+        if (lockedNode) return
+        tooltip.style.left = (event.pageX + 16) + 'px'
+        tooltip.style.top = (event.pageY - 16) + 'px'
+      })
+
+      node.on('mouseout', function (event, d) {
+        if (currentView !== 'network' || lockedNode) return
+        clearHighlight()
+      })
+
+      // クリックで固定/解除
+      node.on('click', function (event, d) {
+        if (currentView !== 'network') return
+        event.stopPropagation()
+        if (lockedNode && lockedNode.id === d.id) {
+          lockedNode = null
+          clearHighlight()
+        } else {
+          lockedNode = d
+          highlightNode(d, event)
+        }
+      })
+
+      // 背景クリックで解除
+      svg.on('click', () => {
+        if (lockedNode) {
+          lockedNode = null
+          clearHighlight()
+        }
+      })
+
+      // 3%ルール リーチ数バッジ
+      const reachBadge = g.append('g').attr('class', 'reach-badge')
+      const reachText = reachBadge.append('text')
+        .attr('font-family', 'Inter, sans-serif')
+        .attr('font-size', 13)
+        .attr('font-weight', 600)
+        .attr('fill', 'rgba(255,200,60,0.95)')
+        .attr('text-anchor', 'middle')
+        .attr('opacity', 0)
+        .style('text-shadow', '0 0 12px rgba(255,200,60,0.4), 0 0 4px rgba(5,5,16,0.9)')
+
+      // ラベル
+      const label = g.append('g')
+        .selectAll('text')
+        .data(nodes)
+        .join('text')
+        .text(d => d.id)
+        .attr('font-family', 'Inter, sans-serif')
+        .attr('font-size', 12)
+        .attr('fill', getComputedStyle(document.documentElement).getPropertyValue('--text-bright').trim())
+        .attr('text-anchor', 'middle')
+        .attr('dy', d => -sizeScale(d.betweenness) - 8)
+        .attr('opacity', 0.9)
+        .style('pointer-events', 'none')
+        .style('text-shadow', '0 0 8px rgba(5,5,16,0.9), 0 0 16px rgba(5,5,16,0.6)')
+        .style('font-weight', '300')
+        .style('letter-spacing', '0.5px')
+
+      const padding = 40
+      simulation.on('tick', () => {
+        const w = window.innerWidth
+        const h = window.innerHeight
+        nodes.forEach(d => {
+          d.x = Math.max(padding, Math.min(w - padding, d.x))
+          d.y = Math.max(padding, Math.min(h - padding, d.y))
+        })
+        link
+          .attr('x1', d => d.source.x)
+          .attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x)
+          .attr('y2', d => d.target.y)
+        node
+          .attr('cx', d => d.x)
+          .attr('cy', d => d.y)
+        nodeGlow
+          .attr('cx', d => d.x)
+          .attr('cy', d => d.y)
+        goldRing
+          .attr('cx', d => d.x)
+          .attr('cy', d => d.y)
+        label
+          .attr('x', d => d.x)
+          .attr('y', d => d.y)
+
+        // 3%ルール バッジをトップノードに追従
+        if (currentView === 'three-percent' && cachedTopNode) {
+          reachText.attr('x', cachedTopNode.x).attr('y', cachedTopNode.y + sizeScale(cachedTopNode.betweenness) + 28)
+        }
+
+        // Future Stateの点線をノード位置に追従
+        futureLinks
+          .attr('x1', d => nodeMap[d.source] ? nodeMap[d.source].x : 0)
+          .attr('y1', d => nodeMap[d.source] ? nodeMap[d.source].y : 0)
+          .attr('x2', d => nodeMap[d.target] ? nodeMap[d.target].x : 0)
+          .attr('y2', d => nodeMap[d.target] ? nodeMap[d.target].y : 0)
+      })
+
+      simulation.on('end', () => {
+        const margin = 100
+        const xExtent = d3.extent(nodes, d => d.x)
+        const yExtent = d3.extent(nodes, d => d.y)
+        zoom.translateExtent([
+          [xExtent[0] - margin, yExtent[0] - margin],
+          [xExtent[1] + margin, yExtent[1] + margin]
+        ])
+      })
+
+      // === ビュー切り替えロジック ===
+      function resetView() {
+        lockedNode = null
+        cachedTopNode = null
+        tooltip.style.display = 'none'
+        node.transition().duration(400)
+          .attr('opacity', 0.9)
+          .attr('r', d => sizeScale(d.betweenness))
+          .attr('stroke', d => d3.color(communityColors[d.community]).brighter(1))
+          .attr('stroke-width', 1)
+          .attr('stroke-opacity', 0.4)
+        nodeGlow.transition().duration(400).attr('opacity', 0.1)
+        goldRing.transition().duration(400).attr('opacity', 0)
+        reachText.transition().duration(400).attr('opacity', 0)
+        link.transition().duration(400)
+          .attr('stroke', 'rgba(150,180,220,0.18)')
+          .attr('stroke-width', d => widthScale(d.weight))
+        futureLinks.transition().duration(400).attr('opacity', 0)
+        futureLinks.classed('marching-ants', false)
+        label.transition().duration(400).attr('opacity', 0.9)
+        document.getElementById('schedule-panel').style.display = 'none'
+      }
+
+      function applyThreePercent() {
+        // 21人の3% ≈ 1人 = betweenness最大の田中
+        const topNode = nodes.reduce((a, b) => a.betweenness > b.betweenness ? a : b)
+        cachedTopNode = topNode
+        const influencerIds = new Set([topNode.id])
+
+        // インフルエンサーの接続先も少し明るく
+        const reached = new Set([topNode.id])
+        links.forEach(l => {
+          if (l.source.id === topNode.id) reached.add(l.target.id)
+          if (l.target.id === topNode.id) reached.add(l.source.id)
+        })
+
+        node.transition().duration(500)
+          .attr('opacity', d => influencerIds.has(d.id) ? 1 : reached.has(d.id) ? 0.5 : 0.12)
+        nodeGlow.transition().duration(500)
+          .attr('opacity', d => influencerIds.has(d.id) ? 0.3 : 0.02)
+        goldRing.transition().duration(500)
+          .attr('opacity', d => influencerIds.has(d.id) ? 1 : 0)
+        link.transition().duration(500)
+          .attr('stroke', l =>
+            (l.source.id === topNode.id || l.target.id === topNode.id)
+              ? 'rgba(255,200,60,0.4)' : 'rgba(150,180,220,0.04)'
+          )
+          .attr('stroke-width', l =>
+            (l.source.id === topNode.id || l.target.id === topNode.id)
+              ? widthScale(l.weight) * 1.8 : widthScale(l.weight)
+          )
+        label.transition().duration(500)
+          .attr('opacity', d => influencerIds.has(d.id) ? 1 : reached.has(d.id) ? 0.6 : 0.05)
+
+        // リーチ数バッジ
+        reachText
+          .text(`${reached.size}/${nodes.length}人にリーチ`)
+          .attr('x', topNode.x)
+          .attr('y', topNode.y + sizeScale(topNode.betweenness) + 28)
+          .transition().duration(600)
+          .attr('opacity', 1)
+      }
+
+      function applyFutureState() {
+        // 既存エッジは通常表示、点線エッジを表示 + marching ants
+        futureLinks.transition().duration(500).attr('opacity', 1)
+        futureLinks.classed('marching-ants', true)
+
+        // 接続が足りないチーム間を少し暗く
+        node.transition().duration(500).attr('opacity', 0.7)
+        link.transition().duration(500)
+          .attr('stroke', 'rgba(150,180,220,0.12)')
+        label.transition().duration(500).attr('opacity', 0.7)
+      }
+
+      function applyOfficeSchedule() {
+        document.getElementById('schedule-panel').style.display = 'block'
+
+        // 月火グループ（Product + Design）と木金グループ（Engineering + Sales）で色分け
+        const monTue = new Set(scheduleGroups['mon-tue'])
+        const thuFri = new Set(scheduleGroups['thu-fri'])
+
+        node.transition().duration(500)
+          .attr('opacity', 0.9)
+          .attr('stroke', d => monTue.has(d.community) ? 'rgba(255,200,60,0.6)' : 'rgba(100,180,255,0.6)')
+          .attr('stroke-width', 2.5)
+          .attr('stroke-opacity', 0.8)
+
+        // 同じ出社日グループ内のエッジを強調
+        link.transition().duration(500)
+          .attr('stroke', l => {
+            const sCom = l.source.community
+            const tCom = l.target.community
+            if (monTue.has(sCom) && monTue.has(tCom)) return 'rgba(255,200,60,0.3)'
+            if (thuFri.has(sCom) && thuFri.has(tCom)) return 'rgba(100,180,255,0.3)'
+            return 'rgba(150,180,220,0.06)'
+          })
+          .attr('stroke-width', l => {
+            const sCom = l.source.community
+            const tCom = l.target.community
+            const sameGroup = (monTue.has(sCom) && monTue.has(tCom)) || (thuFri.has(sCom) && thuFri.has(tCom))
+            return sameGroup ? widthScale(l.weight) * 1.5 : widthScale(l.weight) * 0.5
+          })
+
+        label.transition().duration(500).attr('opacity', 0.9)
+      }
+
+      function switchView(view) {
+        currentView = view
+        resetView()
+
+        // ボタンのアクティブ状態
+        document.querySelectorAll('.view-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === view)
+        })
+
+        // 説明テキスト
+        document.getElementById('view-description').innerHTML = viewDescriptions[view]
+
+        // ビュー適用（resetのtransitionの後）
+        setTimeout(() => {
+          if (view === 'three-percent') applyThreePercent()
+          else if (view === 'future-state') applyFutureState()
+          else if (view === 'office-schedule') applyOfficeSchedule()
+        }, view === 'network' ? 0 : 450)
+      }
+
+      // ボタンイベント
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view))
+      })
+
+      // 統計パネル
+      const n = nodes.length
+      const e = links.length
+      const density = (2 * e / (n * (n - 1))).toFixed(3)
+      const topB = nodes.reduce((a, b) => a.betweenness > b.betweenness ? a : b)
+      document.getElementById('stats-panel').innerHTML = `
+        <span class="stat-item">ノード数 <span class="stat-value">${n}</span></span>
+        <span class="stat-item">接続数 <span class="stat-value">${e}</span></span>
+        <span class="stat-item">密度 <span class="stat-value">${density}</span></span>
+        <span class="stat-item">橋渡し最大 <span class="stat-value">${topB.id}（${topB.betweenness.toFixed(3)}）</span></span>
+      `
+    }).catch(err => console.error('Failed to load graph.json:', err))
+
+    function drag(simulation) {
+      return d3.drag()
+        .on('start', (event, d) => {
+          if (!event.active) simulation.alphaTarget(0.3).restart()
+          d.fx = d.x
+          d.fy = d.y
+        })
+        .on('drag', (event, d) => {
+          d.fx = event.x
+          d.fy = event.y
+        })
+        .on('end', (event, d) => {
+          if (!event.active) simulation.alphaTarget(0)
+          d.fx = null
+          d.fy = null
+        })
+    }
+
+    // リサイズ対応
+    let resizeTimer
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+      svg.attr('viewBox', [0, 0, window.innerWidth, window.innerHeight])
+
+      // debounce: リサイズが落ち着いてから再シミュレーション
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(() => {
+        if (window._simulation) {
+          window._simulation
+            .force('center', d3.forceCenter(window.innerWidth / 2, window.innerHeight / 2))
+            .alpha(0.8)
+            .restart()
+        }
+      }, 200)
+    })
+  </script>
+</body>
+</html>

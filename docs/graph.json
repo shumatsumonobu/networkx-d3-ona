@@ -1,0 +1,523 @@
+{
+  "nodes": [
+    {
+      "id": "田中",
+      "team": "Product",
+      "degree": 0.65,
+      "betweenness": 0.19,
+      "community": 1
+    },
+    {
+      "id": "鈴木",
+      "team": "Engineering",
+      "degree": 0.55,
+      "betweenness": 0.16,
+      "community": 0
+    },
+    {
+      "id": "吉田",
+      "team": "Sales",
+      "degree": 0.50,
+      "betweenness": 0.18,
+      "community": 2
+    },
+    {
+      "id": "佐藤",
+      "team": "Product",
+      "degree": 0.471,
+      "betweenness": 0.044,
+      "community": 1
+    },
+    {
+      "id": "山田",
+      "team": "Product",
+      "degree": 0.412,
+      "betweenness": 0.021,
+      "community": 1
+    },
+    {
+      "id": "小林",
+      "team": "Product",
+      "degree": 0.353,
+      "betweenness": 0.012,
+      "community": 1
+    },
+    {
+      "id": "加藤",
+      "team": "Product",
+      "degree": 0.412,
+      "betweenness": 0.031,
+      "community": 1
+    },
+    {
+      "id": "森",
+      "team": "Sales",
+      "degree": 0.45,
+      "betweenness": 0.06,
+      "community": 2
+    },
+    {
+      "id": "池田",
+      "team": "Sales",
+      "degree": 0.529,
+      "betweenness": 0.071,
+      "community": 2
+    },
+    {
+      "id": "渡辺",
+      "team": "Engineering",
+      "degree": 0.412,
+      "betweenness": 0.018,
+      "community": 0
+    },
+    {
+      "id": "伊藤",
+      "team": "Engineering",
+      "degree": 0.412,
+      "betweenness": 0.018,
+      "community": 0
+    },
+    {
+      "id": "高橋",
+      "team": "Engineering",
+      "degree": 0.412,
+      "betweenness": 0.022,
+      "community": 0
+    },
+    {
+      "id": "井上",
+      "team": "Engineering",
+      "degree": 0.294,
+      "betweenness": 0.0,
+      "community": 0
+    },
+    {
+      "id": "木村",
+      "team": "Engineering",
+      "degree": 0.294,
+      "betweenness": 0.0,
+      "community": 0
+    },
+    {
+      "id": "清水",
+      "team": "Sales",
+      "degree": 0.353,
+      "betweenness": 0.001,
+      "community": 2
+    },
+    {
+      "id": "藤田",
+      "team": "Sales",
+      "degree": 0.294,
+      "betweenness": 0.0,
+      "community": 2
+    },
+    {
+      "id": "西田",
+      "team": "Sales",
+      "degree": 0.353,
+      "betweenness": 0.001,
+      "community": 2
+    },
+    {
+      "id": "石井",
+      "team": "Sales",
+      "degree": 0.294,
+      "betweenness": 0.0,
+      "community": 2
+    },
+    {
+      "id": "中村",
+      "team": "Design",
+      "degree": 0.25,
+      "betweenness": 0.04,
+      "community": 3
+    },
+    {
+      "id": "松本",
+      "team": "Design",
+      "degree": 0.25,
+      "betweenness": 0.008,
+      "community": 3
+    },
+    {
+      "id": "藤井",
+      "team": "Design",
+      "degree": 0.2,
+      "betweenness": 0.002,
+      "community": 3
+    }
+  ],
+  "links": [
+    {
+      "source": "田中",
+      "target": "鈴木",
+      "weight": 16
+    },
+    {
+      "source": "田中",
+      "target": "吉田",
+      "weight": 14
+    },
+    {
+      "source": "田中",
+      "target": "佐藤",
+      "weight": 7
+    },
+    {
+      "source": "田中",
+      "target": "山田",
+      "weight": 4
+    },
+    {
+      "source": "田中",
+      "target": "小林",
+      "weight": 2
+    },
+    {
+      "source": "田中",
+      "target": "加藤",
+      "weight": 4
+    },
+    {
+      "source": "田中",
+      "target": "森",
+      "weight": 1
+    },
+    {
+      "source": "田中",
+      "target": "池田",
+      "weight": 1
+    },
+    {
+      "source": "田中",
+      "target": "渡辺",
+      "weight": 1
+    },
+    {
+      "source": "田中",
+      "target": "伊藤",
+      "weight": 1
+    },
+    {
+      "source": "田中",
+      "target": "高橋",
+      "weight": 1
+    },
+    {
+      "source": "鈴木",
+      "target": "佐藤",
+      "weight": 1
+    },
+    {
+      "source": "鈴木",
+      "target": "山田",
+      "weight": 1
+    },
+    {
+      "source": "鈴木",
+      "target": "小林",
+      "weight": 1
+    },
+    {
+      "source": "鈴木",
+      "target": "伊藤",
+      "weight": 4
+    },
+    {
+      "source": "鈴木",
+      "target": "渡辺",
+      "weight": 6
+    },
+    {
+      "source": "鈴木",
+      "target": "井上",
+      "weight": 2
+    },
+    {
+      "source": "鈴木",
+      "target": "木村",
+      "weight": 2
+    },
+    {
+      "source": "鈴木",
+      "target": "高橋",
+      "weight": 1
+    },
+    {
+      "source": "鈴木",
+      "target": "吉田",
+      "weight": 1
+    },
+    {
+      "source": "吉田",
+      "target": "佐藤",
+      "weight": 1
+    },
+    {
+      "source": "吉田",
+      "target": "加藤",
+      "weight": 1
+    },
+    {
+      "source": "吉田",
+      "target": "森",
+      "weight": 5
+    },
+    {
+      "source": "吉田",
+      "target": "池田",
+      "weight": 1
+    },
+    {
+      "source": "吉田",
+      "target": "清水",
+      "weight": 3
+    },
+    {
+      "source": "吉田",
+      "target": "藤田",
+      "weight": 1
+    },
+    {
+      "source": "吉田",
+      "target": "西田",
+      "weight": 2
+    },
+    {
+      "source": "吉田",
+      "target": "石井",
+      "weight": 1
+    },
+    {
+      "source": "佐藤",
+      "target": "山田",
+      "weight": 2
+    },
+    {
+      "source": "佐藤",
+      "target": "小林",
+      "weight": 1
+    },
+    {
+      "source": "佐藤",
+      "target": "加藤",
+      "weight": 1
+    },
+    {
+      "source": "佐藤",
+      "target": "森",
+      "weight": 1
+    },
+    {
+      "source": "佐藤",
+      "target": "池田",
+      "weight": 1
+    },
+    {
+      "source": "山田",
+      "target": "加藤",
+      "weight": 1
+    },
+    {
+      "source": "山田",
+      "target": "小林",
+      "weight": 1
+    },
+    {
+      "source": "山田",
+      "target": "渡辺",
+      "weight": 1
+    },
+    {
+      "source": "山田",
+      "target": "伊藤",
+      "weight": 1
+    },
+    {
+      "source": "小林",
+      "target": "加藤",
+      "weight": 1
+    },
+    {
+      "source": "小林",
+      "target": "高橋",
+      "weight": 1
+    },
+    {
+      "source": "加藤",
+      "target": "森",
+      "weight": 1
+    },
+    {
+      "source": "加藤",
+      "target": "池田",
+      "weight": 1
+    },
+    {
+      "source": "森",
+      "target": "池田",
+      "weight": 1
+    },
+    {
+      "source": "森",
+      "target": "石井",
+      "weight": 1
+    },
+    {
+      "source": "森",
+      "target": "西田",
+      "weight": 1
+    },
+    {
+      "source": "森",
+      "target": "清水",
+      "weight": 1
+    },
+    {
+      "source": "森",
+      "target": "藤田",
+      "weight": 1
+    },
+    {
+      "source": "池田",
+      "target": "西田",
+      "weight": 1
+    },
+    {
+      "source": "池田",
+      "target": "清水",
+      "weight": 1
+    },
+    {
+      "source": "池田",
+      "target": "藤田",
+      "weight": 1
+    },
+    {
+      "source": "池田",
+      "target": "石井",
+      "weight": 1
+    },
+    {
+      "source": "渡辺",
+      "target": "伊藤",
+      "weight": 2
+    },
+    {
+      "source": "渡辺",
+      "target": "高橋",
+      "weight": 1
+    },
+    {
+      "source": "渡辺",
+      "target": "井上",
+      "weight": 1
+    },
+    {
+      "source": "渡辺",
+      "target": "木村",
+      "weight": 1
+    },
+    {
+      "source": "伊藤",
+      "target": "高橋",
+      "weight": 2
+    },
+    {
+      "source": "伊藤",
+      "target": "木村",
+      "weight": 1
+    },
+    {
+      "source": "伊藤",
+      "target": "井上",
+      "weight": 1
+    },
+    {
+      "source": "高橋",
+      "target": "井上",
+      "weight": 1
+    },
+    {
+      "source": "高橋",
+      "target": "木村",
+      "weight": 1
+    },
+    {
+      "source": "井上",
+      "target": "木村",
+      "weight": 1
+    },
+    {
+      "source": "清水",
+      "target": "藤田",
+      "weight": 1
+    },
+    {
+      "source": "清水",
+      "target": "西田",
+      "weight": 1
+    },
+    {
+      "source": "清水",
+      "target": "石井",
+      "weight": 1
+    },
+    {
+      "source": "藤田",
+      "target": "西田",
+      "weight": 1
+    },
+    {
+      "source": "西田",
+      "target": "石井",
+      "weight": 1
+    },
+    {
+      "source": "中村",
+      "target": "松本",
+      "weight": 8
+    },
+    {
+      "source": "中村",
+      "target": "藤井",
+      "weight": 5
+    },
+    {
+      "source": "松本",
+      "target": "藤井",
+      "weight": 4
+    },
+    {
+      "source": "田中",
+      "target": "中村",
+      "weight": 6
+    },
+    {
+      "source": "中村",
+      "target": "佐藤",
+      "weight": 3
+    },
+    {
+      "source": "中村",
+      "target": "鈴木",
+      "weight": 2
+    },
+    {
+      "source": "松本",
+      "target": "田中",
+      "weight": 2
+    },
+    {
+      "source": "松本",
+      "target": "小林",
+      "weight": 1
+    },
+    {
+      "source": "藤井",
+      "target": "加藤",
+      "weight": 1
+    }
+  ]
+}
